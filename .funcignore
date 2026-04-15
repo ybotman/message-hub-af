@@ -1,0 +1,9 @@
+.git*
+.vscode
+local.settings.json
+test
+docs
+*.md
+.env*
+firebase-service-account*.json
+coverage

@@ -1,0 +1,21 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "WEBSITE_NODE_DEFAULT_VERSION": "~20",
+    "MONGODB_URI": "mongodb+srv://USER:PASS@messagehub-test.xxxxx.mongodb.net/?retryWrites=true&w=majority",
+    "MONGODB_DB": "MessageHubDevl",
+    "FIREBASE_PROJECT_ID": "tangotiempo-257c1",
+    "FIREBASE_SERVICE_ACCOUNT_PATH": "./firebase-service-account.json",
+    "FANOUT_QUEUE_NAME": "fanout-jobs",
+    "FANOUT_DLQ_NAME": "fanout-dlq",
+    "FANOUT_SYNC_THRESHOLD": "200",
+    "RATE_LIMIT_ENABLED": "true",
+    "LOG_LEVEL": "info"
+  },
+  "Host": {
+    "LocalHttpPort": 7073,
+    "CORS": "*"
+  }
+}
