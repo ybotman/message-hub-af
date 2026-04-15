@@ -1,0 +1,70 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MessageHub API",
+    "version": "0.1.0",
+    "description": "Azure Functions backend for org communication in hierarchical niches. Phase 1a scaffold — endpoints land incrementally per API_CONTRACT.md."
+  },
+  "servers": [
+    { "url": "https://messagehubaf-devl.azurewebsites.net/v1", "description": "DEVL" },
+    { "url": "https://messagehubaf-test.azurewebsites.net/v1", "description": "TEST" },
+    { "url": "https://messagehubaf-prod.azurewebsites.net/v1", "description": "PROD" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "firebaseAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Firebase ID token"
+      }
+    },
+    "parameters": {
+      "AppIdHeader": {
+        "name": "X-App-Id",
+        "in": "header",
+        "required": true,
+        "schema": { "type": "integer" },
+        "description": "Tenant appId. All queries scope by this."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string", "enum": ["UNAUTHENTICATED", "FORBIDDEN", "NOT_FOUND", "CONFLICT", "VALIDATION", "RATE_LIMITED", "INTERNAL"] },
+              "message": { "type": "string" },
+              "details": { "type": "object" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Liveness + Mongo ping",
+        "security": [],
+        "responses": {
+          "200": { "description": "OK" },
+          "503": { "description": "Degraded (e.g. Mongo unreachable)" }
+        }
+      }
+    },
+    "/app-config": {
+      "get": {
+        "summary": "Niche configuration for the given appId",
+        "security": [{ "firebaseAuth": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/AppIdHeader" }],
+        "responses": {
+          "200": { "description": "app_configs document" },
+          "401": { "description": "Auth failed", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+          "404": { "description": "No config for appId" }
+        }
+      }
+    }
+  }
+}

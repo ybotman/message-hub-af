@@ -1,5 +1,6 @@
 import { app, HttpRequest, HttpResponseInit, InvocationContext } from '@azure/functions';
 import { getDb } from '../db/mongo.js';
+import { trackEvent, trackException, trackMetric } from '../lib/telemetry.js';
 
 app.http('health', {
   methods: ['GET'],
@@ -9,6 +10,7 @@ app.http('health', {
     const started = Date.now();
     let mongoOk = false;
     let mongoLatencyMs: number | null = null;
+    let mongoError: string | null = null;
     try {
       const db = await getDb();
       const t0 = Date.now();
@@ -17,7 +19,12 @@ app.http('health', {
       mongoOk = true;
     } catch (err) {
       ctx.log('health: mongo ping failed', err);
+      mongoError = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+      trackException(err, { source: 'health.mongoPing' });
     }
+
+    if (mongoLatencyMs != null) trackMetric('health.mongoPingMs', mongoLatencyMs);
+    trackEvent('health.checked', { status: mongoOk ? 'ok' : 'degraded' });
 
     return {
       status: mongoOk ? 200 : 503,
@@ -25,7 +32,8 @@ app.http('health', {
         status: mongoOk ? 'ok' : 'degraded',
         version: process.env.APP_VERSION || '0.1.0',
         env: process.env.AZURE_FUNCTIONS_ENVIRONMENT || 'local',
-        mongo: { ok: mongoOk, latencyMs: mongoLatencyMs },
+        dbName: process.env.MONGODB_DB || null,
+        mongo: { ok: mongoOk, latencyMs: mongoLatencyMs, error: mongoError },
         totalMs: Date.now() - started,
       },
     };
