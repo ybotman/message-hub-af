@@ -10,15 +10,15 @@ let initialized = false;
 
 function initFirebase(): void {
   if (initialized) return;
-  const saPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH;
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  if (!saPath || !projectId) {
-    throw new Error('FIREBASE_SERVICE_ACCOUNT_PATH and FIREBASE_PROJECT_ID required');
+  const firebaseJson = process.env.FIREBASE_JSON;
+  if (!firebaseJson) {
+    throw new Error('FIREBASE_JSON env var required (inline service account JSON)');
   }
   if (!admin.apps.length) {
+    const sa = JSON.parse(firebaseJson);
     admin.initializeApp({
-      credential: admin.credential.cert(saPath),
-      projectId,
+      credential: admin.credential.cert(sa),
+      projectId: sa.project_id,
     });
   }
   initialized = true;

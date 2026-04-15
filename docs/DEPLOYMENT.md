@@ -38,8 +38,7 @@ Ensure `WEBSITE_RUN_FROM_PACKAGE=1` in app settings. Do NOT set `SCM_DO_BUILD_DU
 ```
 MONGODB_URI                  (from Atlas — env-specific)
 MONGODB_DB                   (MessageHubDevl | MessageHubTest | MessageHubProd)
-FIREBASE_PROJECT_ID          tangotiempo-257c1 (reused)
-FIREBASE_SERVICE_ACCOUNT_JSON  (paste JSON; app reads via env, not file, in Azure)
+FIREBASE_JSON                (full service-account JSON inline; reuse calendar-be-af value from tangotiempo-257c1)
 FANOUT_QUEUE_NAME            fanout-jobs
 FANOUT_DLQ_NAME              fanout-dlq
 FANOUT_SYNC_THRESHOLD        200
